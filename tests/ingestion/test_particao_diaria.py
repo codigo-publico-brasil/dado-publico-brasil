@@ -109,9 +109,14 @@ def test_lag_days_outside_a_daily_partition_is_refused(tmp_path: Path) -> None:
         contract(tmp_path, anual)
 
 
-def test_year_month_and_sequence_plans_are_the_same_as_before(tmp_path: Path) -> None:
+def test_year_month_and_sequence_plans_are_the_same_as_before(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     """Prova de não regressão: contagem e hash dos planos medidos em `main`, antes da partição diária."""
     source = contract(tmp_path, OTHERS)
+    monkeypatch.setattr(
+        runs, "today", lambda: date(2026, 11, 16)
+    )  # o dia da medição: o mês corrente entra no plano
 
     def sign(items: list[landing.Item]) -> tuple[int, str]:
         return len(items), hashlib.sha256(repr(items).encode()).hexdigest()[:16]

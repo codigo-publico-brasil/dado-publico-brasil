@@ -31,7 +31,7 @@ from dlt.extract import DltResource
 
 from dado_publico_brasil.core import runs
 from dado_publico_brasil.core.settings import Settings
-from dado_publico_brasil.core.warehouse import Connection, replace_view
+from dado_publico_brasil.core.warehouse import Connection, replace_view, scalar
 from dado_publico_brasil.ingestion import landing, monitoring, read
 from dado_publico_brasil.ingestion.contract import ROW_HASH, Dataset, SourceContract
 
@@ -318,7 +318,8 @@ def create_views(
     mesmo sem captura (view vazia): os modelos do dbt rodam com zero linhas e os testes medem a lacuna.
 
     As tabelas filhas (`<dataset>__<campo>`) saem das pastas que o dlt criou. As descrições das views
-    sobrevivem à refeita. Tabela nativa do raw anterior ao ADR 0051 fica como está até o `load --rebuild`."""
+    sobrevivem à refeita. Tabela nativa do raw anterior ao ADR 0051 **vazia** dá lugar à view (não há o que
+    perder, e ela esconderia o Parquet); com linhas, fica como está até o `load --rebuild`."""
     con.execute(f'CREATE SCHEMA IF NOT EXISTS "{contract.schema}"')
     on_disk = {d.name for d in _table_dirs(settings, contract)}
     wanted: set[str] = set()
@@ -334,8 +335,11 @@ def create_views(
                 "SELECT 1 FROM duckdb_tables() WHERE schema_name = ? AND table_name = ?",
                 (contract.schema, table),
             ).fetchone():
-                log(f"{contract.source}.{table}: ainda é tabela nativa; `load --rebuild` a troca pela view")
-                continue
+                if scalar(con, f'SELECT count(*) FROM "{contract.schema}"."{table}"'):
+                    log(f"{contract.source}.{table}: tabela nativa com linhas; só `load --rebuild` a troca")
+                    continue
+                con.execute(f'DROP TABLE "{contract.schema}"."{table}"')
+                log(f"{contract.source}.{table}: tabela nativa vazia trocada pela view")
             replace_view(con, contract.schema, table, _view_sql(settings, contract, dataset, table, parent))
             wanted.add(table)
     for (view,) in con.execute(
