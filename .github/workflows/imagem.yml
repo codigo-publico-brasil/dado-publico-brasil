@@ -8,6 +8,12 @@ on:
   push:
     branches: [main]
 
+# Uma construção por vez em cada ref, na ordem de chegada: em paralelo, a do commit antigo podia terminar depois e ficar
+# com a `latest`. `queue: max` não descarta as que esperam, então todo commit da `main` tem a imagem com o seu `sha`.
+concurrency:
+  group: imagem-${{ github.ref }}
+  queue: max
+
 permissions:
   contents: read
   packages: write
