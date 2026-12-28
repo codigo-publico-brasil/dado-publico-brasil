@@ -70,7 +70,7 @@ Toda linha aponta para a captura de origem (`id_captura`), e toda captura aponta
 | --- | --- |
 | Nenhum segredo, chave ou dado pessoal no repositório (`gitleaks` na esteira, binário com soma SHA-256 conferida) | ativo |
 | Actions do CI fixadas por hash de commit (a versão fica em comentário; o Dependabot propõe a troca) | ativo |
-| Auditoria das dependências travadas no `uv.lock` (`uv audit`, base OSV; reprova em qualquer vulnerabilidade conhecida) | ativo |
+| Auditoria das dependências travadas no `uv.lock` (`uv audit`, base OSV; reprova em qualquer vulnerabilidade conhecida; falha sem correção publicada é ignorada só até haver uma, com comentário no `ci.yml`) | ativo |
 | Imagem do pipeline publicada com SBOM e atestado de procedência, assinada com cosign sem chave (OIDC do GitHub; `cosign verify` confere a identidade do fluxo) | ativo |
 | SBOM do Python (`uv export --format cyclonedx1.5`) como artefato de cada execução do CI, com as dependências da imagem | ativo |
 | OpenSSF Scorecard semanal (`scorecard.yml`), resultado como artefato do fluxo; sem publicação em scorecard.dev por ora | ativo |
