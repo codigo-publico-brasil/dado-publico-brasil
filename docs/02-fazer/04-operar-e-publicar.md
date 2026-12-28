@@ -207,7 +207,7 @@ O [ADR 0051](../05-decisoes/0051-raw-em-parquet-por-captura-e-estado-em-arquivo-
 
 1. Pare o Dagster e confira que nenhum container órfão segura os arquivos; faça cópia de `warehouse.duckdb` e `registry.duckdb`.
 2. Atualize o código (`scripts/servidor.sh`) e suba só o necessário para rodar um comando avulso.
-3. `uv run dado-publico load --rebuild` (todas as fontes; para uma, `--source`; para um dataset, `--dataset`). Cada dataset apaga a tabela nativa antiga e vira view; enquanto não for recarregado, a tabela nativa continua valendo (o `load` avisa "ainda é tabela nativa").
+3. `uv run dado-publico load --rebuild` (todas as fontes; para uma, `--source`; para um dataset, `--dataset`). Cada dataset apaga a tabela nativa antiga e vira view; enquanto não for recarregado, a tabela nativa **com linhas** continua valendo (o `load` avisa "tabela nativa com linhas"); a vazia vira view sozinha.
 4. `uv run dado-publico transform --rebuild` (refaz staging, intermediate e marts; confira que nenhuma pessoa nova nasce e que os testes passam).
 5. Opcional, para recuperar espaço: apague os esquemas `dlt_tmp_raw_*` e as tabelas `_dlt_*` que o dlt deixou no `warehouse.duckdb`, e exporte e recrie o arquivo (o DuckDB não encolhe sozinho).
 6. Suba o Dagster.

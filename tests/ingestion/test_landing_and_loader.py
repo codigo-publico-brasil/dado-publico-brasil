@@ -528,6 +528,21 @@ def test_every_raw_dataset_has_its_view_even_without_a_capture_and_a_later_load_
     )  # a captura nova substitui a velha
 
 
+def test_an_empty_native_table_left_from_before_gives_way_to_the_view_and_a_filled_one_stays(
+    con: Connection, settings: Settings, tmp_path: Path
+) -> None:
+    contract = make_contract(tmp_path)
+    _capture_of(con, settings, "pessoas", "http://x/p", "codigo,nome\n1,Ana\n", "n1")
+    loader.load_pending(con, settings, contract)
+    for name in ("pessoas", "lancamentos"):
+        con.execute(f"DROP VIEW raw_municipal_teste.{name}")
+    con.execute("CREATE TABLE raw_municipal_teste.pessoas (codigo VARCHAR, nome VARCHAR)")
+    con.execute("CREATE TABLE raw_municipal_teste.lancamentos AS SELECT 'x' AS id")
+    loader.create_views(settings, contract, con)
+    assert scalar(con, "SELECT count(*) FROM raw_municipal_teste.pessoas") == 1  # do Parquet
+    assert rows(con, "SELECT * FROM raw_municipal_teste.lancamentos") == [{"id": "x"}]  # com dado, fica
+
+
 def test_a_column_that_comes_entirely_empty_still_exists_in_the_view(
     con: Connection, settings: Settings, tmp_path: Path
 ) -> None:
