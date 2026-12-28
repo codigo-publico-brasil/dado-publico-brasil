@@ -73,7 +73,13 @@ jobs:
       - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
         with:
           version: "0.13.5"
-      - run: uv audit --locked --preview-features audit-command
+      # Exceção temporária: orjson sem versão corrigida; cada alerta volta a reprovar quando a correção sair.
+      - run: >-
+          uv audit --locked --preview-features audit-command
+          --ignore-until-fixed PYSEC-2026-4403
+          --ignore-until-fixed PYSEC-2026-4404
+          --ignore-until-fixed PYSEC-2026-4405
+          --ignore-until-fixed PYSEC-2026-4406
       - name: SBOM do Python (CycloneDX 1.5, do uv.lock; mesmas dependências da imagem)
         run: uv export --locked --all-extras --no-dev --no-emit-project --format cyclonedx1.5 --output-file sbom-python.cdx.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
